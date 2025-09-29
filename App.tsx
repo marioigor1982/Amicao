@@ -1,13 +1,14 @@
-
 // Fix: Implemented the main App component to render the application UI and manage state.
 import React, { useState, useEffect } from 'react';
+import { getAuth, onAuthStateChanged, signOut } from 'firebase/auth';
+import { auth } from './firebaseConfig';
 import Header from './components/Header';
 import Footer from './components/Footer';
 import DogCard from './components/DogCard';
 import ServiceCard from './components/ServiceCard';
 import Modal from './components/Modal';
 import LoginModal from './components/LoginModal';
-import { View, Dog, LostDog, Service } from './types';
+import { View, Dog, LostDog, Service, User } from './types';
 import { DOGS_FOR_ADOPTION, SERVICES, LOST_DOGS } from './constants';
 import { HeartIcon, MapPinIcon, PhoneIcon, PawIcon, FlagIcon } from './components/Icons';
 
@@ -344,12 +345,19 @@ const App: React.FC = () => {
     const [lostDogs, setLostDogs] = useState<LostDog[]>(LOST_DOGS);
     const [reportingDog, setReportingDog] = useState<Dog | null>(null);
 
-    const [isLoggedIn, setIsLoggedIn] = useState(false);
+    const [user, setUser] = useState<User | null>(null);
     const [showLoginModal, setShowLoginModal] = useState(false);
     const [postLoginAction, setPostLoginAction] = useState<(() => void) | null>(null);
 
+    useEffect(() => {
+        const unsubscribe = onAuthStateChanged(auth, (currentUser) => {
+            setUser(currentUser);
+        });
+        return () => unsubscribe();
+    }, []);
+
     const handleProtectedAction = (action: () => void) => {
-        if (isLoggedIn) {
+        if (user) {
             action();
         } else {
             setPostLoginAction(() => action);
@@ -358,11 +366,21 @@ const App: React.FC = () => {
     };
 
     const handleLoginSuccess = () => {
-        setIsLoggedIn(true);
         setShowLoginModal(false);
         if (postLoginAction) {
             postLoginAction();
             setPostLoginAction(null);
+        }
+    };
+
+    const handleLogout = async () => {
+        try {
+            await signOut(auth);
+            // O onAuthStateChanged vai atualizar o user para null automaticamente
+            setCurrentView(View.Home);
+        } catch (error) {
+            console.error("Erro ao fazer logout:", error);
+            alert("Não foi possível sair. Tente novamente.");
         }
     };
     
@@ -485,7 +503,7 @@ const App: React.FC = () => {
 
     return (
         <div className="bg-amber-50 min-h-screen font-sans">
-            <Header setCurrentView={setCurrentView} handleProtectedAction={handleProtectedAction} />
+            <Header setCurrentView={setCurrentView} handleProtectedAction={handleProtectedAction} user={user} handleLogout={handleLogout} />
             <main>
                 {renderContent()}
             </main>

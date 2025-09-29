@@ -1,13 +1,15 @@
 import React from 'react';
-import { View } from '../types';
+import { View, User } from '../types';
 import Logo from './Logo';
 
 interface HeaderProps {
   setCurrentView: (view: View) => void;
   handleProtectedAction: (action: () => void) => void;
+  user: User | null;
+  handleLogout: () => void;
 }
 
-const Header: React.FC<HeaderProps> = ({ setCurrentView, handleProtectedAction }) => {
+const Header: React.FC<HeaderProps> = ({ setCurrentView, handleProtectedAction, user, handleLogout }) => {
   const navItemClasses = "cursor-pointer text-slate-600 hover:text-orange-500 transition-colors duration-300 font-medium";
 
   return (
@@ -26,12 +28,24 @@ const Header: React.FC<HeaderProps> = ({ setCurrentView, handleProtectedAction }
               <li><a onClick={() => setCurrentView(View.LostAndFound)} className={navItemClasses}>Perdidos & Achados</a></li>
               <li><a onClick={() => setCurrentView(View.Services)} className={navItemClasses}>Serviços</a></li>
             </ul>
-            <button 
-                onClick={() => handleProtectedAction(() => setCurrentView(View.DiscloseDog))} 
-                className="bg-orange-500 text-white font-bold py-2 px-4 rounded-lg hover:bg-orange-600 transition-colors duration-300 text-sm whitespace-nowrap"
-            >
-                Divulgue um Cão
-            </button>
+             {user ? (
+                <div className="flex items-center space-x-4">
+                    <span className="text-sm text-slate-600">Olá, {user.displayName?.split(' ')[0] || 'Amigo'}!</span>
+                    <button 
+                        onClick={handleLogout} 
+                        className="bg-slate-200 text-slate-700 font-bold py-2 px-4 rounded-lg hover:bg-slate-300 transition-colors duration-300 text-sm"
+                    >
+                        Sair
+                    </button>
+                </div>
+            ) : (
+                <button 
+                    onClick={() => handleProtectedAction(() => setCurrentView(View.DiscloseDog))} 
+                    className="bg-orange-500 text-white font-bold py-2 px-4 rounded-lg hover:bg-orange-600 transition-colors duration-300 text-sm whitespace-nowrap"
+                >
+                    Divulgue um Cão
+                </button>
+            )}
         </div>
       </nav>
     </header>

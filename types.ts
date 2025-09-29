@@ -1,4 +1,14 @@
 // Fix: Added type definitions for the application.
+
+// We define the User type locally to avoid a runtime error, as the browser module
+// for 'firebase/auth' does not export the TypeScript 'User' type.
+export interface User {
+  displayName: string | null;
+  email: string | null;
+  photoURL: string | null;
+  uid: string;
+}
+
 export interface Dog {
   id: number;
   name: string;
