@@ -1,5 +1,6 @@
-import { initializeApp } from 'firebase/app';
-import { getAuth } from 'firebase/auth';
+// FIX: Switched from Firebase v9 modular imports to v8 namespaced imports to resolve export errors.
+import firebase from 'firebase/app';
+import 'firebase/auth';
 
 // Your web app's Firebase configuration from your project
 const firebaseConfig = {
@@ -13,7 +14,9 @@ const firebaseConfig = {
 };
 
 // Initialize Firebase
-const app = initializeApp(firebaseConfig);
+// FIX: Used the v8 namespaced `firebase.initializeApp` function.
+const app = firebase.initializeApp(firebaseConfig);
 
 // Initialize and export the auth service
-export const auth = getAuth(app);
+// FIX: Used the v8 `app.auth()` method to get the auth service.
+export const auth = app.auth();

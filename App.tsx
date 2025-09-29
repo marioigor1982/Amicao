@@ -1,6 +1,6 @@
 // Fix: Implemented the main App component to render the application UI and manage state.
 import React, { useState, useEffect } from 'react';
-import { getAuth, onAuthStateChanged, signOut } from 'firebase/auth';
+// FIX: Removed incorrect Firebase v9 imports. The correct methods are called on the auth instance.
 import { auth } from './firebaseConfig';
 import Header from './components/Header';
 import Footer from './components/Footer';
@@ -350,7 +350,8 @@ const App: React.FC = () => {
     const [postLoginAction, setPostLoginAction] = useState<(() => void) | null>(null);
 
     useEffect(() => {
-        const unsubscribe = onAuthStateChanged(auth, (currentUser) => {
+        // FIX: Switched to the Firebase v8 compatible `auth.onAuthStateChanged` method.
+        const unsubscribe = auth.onAuthStateChanged((currentUser) => {
             setUser(currentUser);
         });
         return () => unsubscribe();
@@ -375,7 +376,8 @@ const App: React.FC = () => {
 
     const handleLogout = async () => {
         try {
-            await signOut(auth);
+            // FIX: Switched to the Firebase v8 compatible `auth.signOut` method.
+            await auth.signOut();
             // O onAuthStateChanged vai atualizar o user para null automaticamente
             setCurrentView(View.Home);
         } catch (error) {

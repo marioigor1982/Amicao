@@ -2,7 +2,9 @@ import React, { useState } from 'react';
 import Modal from './Modal';
 import { FacebookIcon, GoogleIcon } from './Icons';
 import { auth } from '../firebaseConfig';
-import { signInWithPopup, GoogleAuthProvider, FacebookAuthProvider } from 'firebase/auth';
+// FIX: Switched from Firebase v9 modular imports to v8 namespaced imports to resolve export errors.
+import firebase from 'firebase/app';
+import 'firebase/auth';
 
 interface LoginModalProps {
   isOpen: boolean;
@@ -17,12 +19,14 @@ const LoginModal: React.FC<LoginModalProps> = ({ isOpen, onClose, onLoginSuccess
         if (isLoggingIn) return; // Previne cliques múltiplos
         setIsLoggingIn(true);
 
+        // FIX: Used the v8 namespaced syntax for auth providers.
         const provider = providerName === 'google' 
-            ? new GoogleAuthProvider() 
-            : new FacebookAuthProvider();
+            ? new firebase.auth.GoogleAuthProvider() 
+            : new firebase.auth.FacebookAuthProvider();
 
         try {
-            await signInWithPopup(auth, provider);
+            // FIX: Switched to the v8 `signInWithPopup` method on the auth instance.
+            await auth.signInWithPopup(provider);
             // O onAuthStateChanged no App.tsx cuidará do resto.
             onLoginSuccess();
         } catch (error: any) {
