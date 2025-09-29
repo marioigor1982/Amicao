@@ -1,4 +1,4 @@
-import React from 'react';
+import React, { useState } from 'react';
 import Modal from './Modal';
 import { FacebookIcon, GoogleIcon } from './Icons';
 import { auth } from '../firebaseConfig';
@@ -11,8 +11,12 @@ interface LoginModalProps {
 }
 
 const LoginModal: React.FC<LoginModalProps> = ({ isOpen, onClose, onLoginSuccess }) => {
+    const [isLoggingIn, setIsLoggingIn] = useState(false);
     
     const handleOAuthLogin = async (providerName: 'google' | 'facebook') => {
+        if (isLoggingIn) return; // Previne cliques múltiplos
+        setIsLoggingIn(true);
+
         const provider = providerName === 'google' 
             ? new GoogleAuthProvider() 
             : new FacebookAuthProvider();
@@ -23,12 +27,13 @@ const LoginModal: React.FC<LoginModalProps> = ({ isOpen, onClose, onLoginSuccess
             onLoginSuccess();
         } catch (error: any) {
             console.error(`Erro durante o login com ${providerName}:`, error);
-            // Tratar erros comuns como o usuário fechar o pop-up
-            if (error.code === 'auth/popup-closed-by-user') {
-                alert('A janela de login foi fechada antes da conclusão.');
-            } else {
+            
+            // Não exibe alerta para erros causados pelo usuário fechando o popup ou clicando rápido demais.
+            if (error.code !== 'auth/popup-closed-by-user' && error.code !== 'auth/cancelled-popup-request') {
                 alert(`Ocorreu um erro ao tentar entrar. Por favor, tente novamente. Detalhes: ${error.message}`);
             }
+        } finally {
+            setIsLoggingIn(false); // Reseta o estado de carregamento
         }
     };
 
@@ -40,11 +45,12 @@ const LoginModal: React.FC<LoginModalProps> = ({ isOpen, onClose, onLoginSuccess
                 <div className="space-y-4">
                     <button
                         onClick={() => handleOAuthLogin('facebook')}
-                        className="w-full bg-[#1877F2] text-white font-bold py-3 px-4 rounded-lg hover:bg-[#166fe5] transition-colors duration-300 flex items-center justify-center text-lg"
+                        disabled={isLoggingIn}
+                        className="w-full bg-[#1877F2] text-white font-bold py-3 px-4 rounded-lg hover:bg-[#166fe5] transition-colors duration-300 flex items-center justify-center text-lg disabled:opacity-70 disabled:cursor-not-allowed"
                         aria-label="Entrar com Facebook"
                     >
                         <FacebookIcon className="w-6 h-6 mr-3" />
-                        Entrar com Facebook
+                        {isLoggingIn ? 'Entrando...' : 'Entrar com Facebook'}
                     </button>
                     <div className="flex items-center">
                         <div className="flex-grow border-t border-slate-300"></div>
@@ -53,11 +59,12 @@ const LoginModal: React.FC<LoginModalProps> = ({ isOpen, onClose, onLoginSuccess
                     </div>
                     <button
                         onClick={() => handleOAuthLogin('google')}
-                        className="w-full bg-white text-slate-700 font-bold py-3 px-4 rounded-lg border border-slate-300 hover:bg-slate-50 transition-colors duration-300 flex items-center justify-center text-lg"
+                        disabled={isLoggingIn}
+                        className="w-full bg-white text-slate-700 font-bold py-3 px-4 rounded-lg border border-slate-300 hover:bg-slate-50 transition-colors duration-300 flex items-center justify-center text-lg disabled:opacity-70 disabled:cursor-not-allowed"
                         aria-label="Entrar com Google"
                     >
                         <GoogleIcon className="w-5 h-5 mr-3" />
-                        Entrar com Google
+                        {isLoggingIn ? 'Entrando...' : 'Entrar com Google'}
                     </button>
                 </div>
                 <p className="text-xs text-slate-400 mt-6">Nós nunca postaremos nada sem a sua permissão.</p>
