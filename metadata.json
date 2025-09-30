@@ -1,5 +1,5 @@
 {
-  "name": "Amicão - Encontre um lar",
-  "description": "Uma plataforma completa para adoção de cães, ajuda para encontrar animais perdidos e um diretório de serviços para seu pet, conectando canis, veterinários e criadores a donos de animais.",
+  "name": "Vite + React + Firebase Auth",
+  "description": "A simple application demonstrating Google login with Firebase Authentication.",
   "requestFramePermissions": []
 }
